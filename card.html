@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>بيانات الموظف</title>
+<style>
+  body{margin:0;padding:16px;font-family:Tahoma,Arial,sans-serif;background:#f1f5f4;color:#162421}
+  main{max-width:420px;margin:auto;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 18px #0002}
+  header{background:#0b6b5c;color:#fff;text-align:center;padding:16px;border-bottom:4px solid #c9a24b}
+  h1{font-size:18px;margin:4px 0 0}
+  dl{margin:0;padding:8px 18px 18px}
+  dt{font-size:12px;color:#5a6d68;margin-top:12px}
+  dd{margin:2px 0 0;font-size:17px;font-weight:700;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+  <header><div>الهيئة العامة للرعاية الصحية</div><h1 id="hosp">بطاقة موظف</h1></header>
+  <dl id="data"></dl>
+</main>
+<script>
+  const HOSPITALS = {
+    taba: { code: 'TABA', ar: 'مستشفى طابا', en: 'TABA HOSPITAL' },
+    sharm: { code: 'SHARM', ar: 'مستشفى شرم الشيخ الدولي', en: 'SHARM EL-SHEIKH INTERNATIONAL HOSPITAL' },
+    firouz: { code: 'FIROUZ', ar: 'مجمع الفيروز', en: 'EL-FIROUZ MEDICAL COMPLEX' },
+    ras_sudr: { code: 'RASSUDR', ar: 'مستشفى رأس سدر', en: 'RAS SUDR HOSPITAL' },
+    nuweiba: { code: 'NUWEIBA', ar: 'مستشفى نويبع', en: 'NUWEIBA HOSPITAL' },
+    st_catherine: { code: 'STCAT', ar: 'مستشفى سانت كاترين', en: 'SAINT CATHERINE HOSPITAL' }
+  };
+  function show() {
+    const list = document.getElementById('data');
+    list.replaceChildren();
+    try {
+      const raw = atob(location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/'));
+      const text = [...raw].map(ch => { const c = ch.charCodeAt(0); return String.fromCharCode(c < 128 ? c : c + 0x580); }).join('');
+      const [key, ...values] = text.split('\u001F');
+      if (values.length !== 6) throw new Error('bad');
+      document.getElementById('hosp').textContent = HOSPITALS[key]?.ar || 'بطاقة موظف';
+      ['رقم HITS', 'الاسم', 'Name', 'الوظيفة', 'التخصص', 'القسم'].forEach((label, i) => {
+        const dt = document.createElement('dt'), dd = document.createElement('dd');
+        dt.textContent = label;
+        dd.textContent = values[i] || '—';
+        if (label === 'Name') dd.dir = 'auto';
+        list.append(dt, dd);
+      });
+    } catch (e) {
+      list.innerHTML = '<dd style="margin-top:12px">لا توجد بيانات. امسح رمز QR الموجود على البطاقة.</dd>';
+    }
+  }
+  addEventListener('hashchange', show);
+  show();
+</script>
+</body>
+</html>
